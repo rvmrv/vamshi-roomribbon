@@ -18,6 +18,7 @@ function render(){
  }));
  if(!v.rows.length)$('items').textContent='No entries yet.';
  $('help').textContent=v.help;
+ insight(state,v);
  $('feed').replaceChildren(...(state.log||[]).slice(0,6).map(l=>node('li',l)));
  $('feed').hidden=!state.log?.length;
  }catch{msg('Unable to read this browser’s data. Check local storage or clear this tool.',true)}
@@ -42,4 +43,25 @@ $('clear').onclick=()=>{if(confirm('Clear all saved entries for this tool in thi
 $('print').onclick=()=>window.print();
 window.addEventListener('storage',e=>{if(e.key===key){render();msg('Updated from another tab.')}});
 window.addEventListener('pageshow',render);
+render();
+
+function download(data){
+ const a=document.createElement('a');
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,(_,v)=>typeof v==='bigint'?String(v):v,2)],{type:'application/json'}));
+ a.href=url;a.download='vamshi-roomribbon-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+$('download').onclick=()=>download({project:'RoomRibbon',saved:read(),report:view(read(),values(),Date.now())});
+function insight(s,v){
+ const box=$('insight'),d=values();box.replaceChildren();
+ if(!d.date||!d.room.trim())return;
+ box.append(node('b','Free one-hour slots · '+d.room));
+ const clock=h=>String(h).padStart(2,'0')+':00';
+ let count=0;
+ for(let h=8;h<18;h++){
+ const start=clock(h),end=clock(h+1);
+ if(view(s,{...d,start,end}).help!=='Available')continue;
+ const b=node('button',start,'secondary');b.onclick=()=>{const f=$('input').elements;f.start.value=start;f.end.value=end;render();f.title.focus()};box.append(b);count++
+ }
+ if(!count)box.append(node('p','No open hour between 08:00 and 18:00.'));
+}
 render();
