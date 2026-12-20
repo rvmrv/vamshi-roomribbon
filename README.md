@@ -26,3 +26,7 @@ This is an independent AI-assisted, single-browser project. Anyone with this bro
 ## Practical walkthrough
 
 Select a free hour to fill the reservation form. The booking is checked again when saved. Export the current report and state to JSON.
+
+## Earlier links
+
+Looking for the original Solidity collection? The six projects now have [individual repositories and live demos](https://ravivamshi90.vercel.app/lab). The [original source snapshot](https://github.com/rvmrv/vamshi-roomribbon/tree/solidity-archive) is preserved on a separate branch.
